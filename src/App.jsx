@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ModalHost } from './ui.jsx';
 import { configured, supabase } from './lib/supabase.js';
 import { DataProvider, useStore } from './store.jsx';
 import { NavCtx, TABS } from './nav.js';
@@ -90,6 +91,7 @@ function Shell() {
         ))}
       </nav>
       <main><Page /></main>
+      <ModalHost />
     </NavCtx.Provider>
   );
 }

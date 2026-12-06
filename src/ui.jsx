@@ -1,9 +1,14 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
 const UICtx = createContext(null);
+const ModalCtx = createContext(null);
 export const useUI = () => useContext(UICtx);
 
-/** In-app dialogs, modals and toasts (no window.alert/confirm, so they work everywhere). */
+/**
+ * In-app dialogs, modals and toasts (no window.alert/confirm, so they work everywhere).
+ * NOTE: the modal itself is drawn by <ModalHost/>, which must sit INSIDE the data provider,
+ * because modal forms (student, exam, profile...) read the data store.
+ */
 export function UIProvider({ children }) {
   const [modal, setModal] = useState(null);
   const [dlg, setDlg] = useState(null);
@@ -19,12 +24,9 @@ export function UIProvider({ children }) {
 
   return (
     <UICtx.Provider value={api}>
-      {children}
-      {modal && (
-        <div className="m on" onMouseDown={e => e.target === e.currentTarget && setModal(null)}>
-          <div>{modal}</div>
-        </div>
-      )}
+      <ModalCtx.Provider value={modal}>
+        {children}
+      </ModalCtx.Provider>
       {dlg && (
         <div className="m on center" style={{ zIndex: 30 }}>
           <div className="dialog">
@@ -44,5 +46,17 @@ export function UIProvider({ children }) {
       )}
       {toast && <div className="toast">{toast}</div>}
     </UICtx.Provider>
+  );
+}
+
+/** Renders the currently open modal. Place inside the DataProvider. */
+export function ModalHost() {
+  const modal = useContext(ModalCtx);
+  const ui = useUI();
+  if (!modal) return null;
+  return (
+    <div className="m on" onMouseDown={e => e.target === e.currentTarget && ui.close()}>
+      <div>{modal}</div>
+    </div>
   );
 }
